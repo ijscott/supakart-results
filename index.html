@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Supakart · Aug 25 2026</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{
+  --bg:#0e0e0f;--card:#18181a;--card2:#222224;--border:#2a2a2d;
+  --text:#f0f0f0;--muted:#666;--accent:#ff4500;--gold:#f0c040;
+  --green:#2ecc71;--red:#e74c3c;--blue:#4a9eff;--orange:#f58231;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+/* Header */
+header{
+  background:linear-gradient(135deg,#141414,#1e0a00);
+  border-bottom:2px solid var(--accent);
+  padding:14px 24px;display:flex;align-items:center;gap:16px;
+}
+.logo{font-size:1.8rem;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--accent),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{color:var(--muted);font-size:.8rem;margin-top:2px}
+
+/* Tab bar */
+#tab-bar{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;gap:3px;
+  padding:8px 12px 0;background:var(--bg);
+  position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border);
+  scrollbar-width:thin;scrollbar-color:#2a2a2a transparent;
+}
+#tab-bar::-webkit-scrollbar{height:3px}
+.tab-btn{
+  flex-shrink:0;padding:0 14px;height:40px;
+  border:none;border-radius:8px 8px 0 0;
+  background:var(--card2);color:var(--muted);
+  font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  border-top:2px solid transparent;transition:all .12s;
+}
+.tab-btn:hover{background:#2a2a2c;color:var(--text)}
+.tab-btn.active{background:var(--card);color:var(--text);border-top-color:var(--accent)}
+.tab-btn.ov.active{border-top-color:var(--gold)}
+.pos-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* Panels */
+.panel{display:none;padding:20px 20px 48px}
+.panel.active{display:block;animation:fi .15s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Overview cards grid */
+.driver-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.driver-card{
+  background:var(--card);border-radius:var(--radius);padding:16px 18px;
+  border-left:4px solid var(--border);cursor:pointer;transition:transform .1s,border-color .1s;
+}
+.driver-card:hover{transform:translateY(-2px);border-left-color:var(--accent)}
+.dc-pos{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.dc-name{font-size:1rem;font-weight:700;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-imp{font-size:1.5rem;font-weight:800;line-height:1;margin-bottom:4px}
+.dc-imp-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dc-row{display:flex;gap:16px;margin-top:10px}
+.dc-stat{flex:1}
+.dc-stat .v{font-size:.95rem;font-weight:700}
+.dc-stat .l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
+.pos-pill{display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:20px;font-size:.75rem;font-weight:700;
+  background:var(--card2)}
+.pos-arrow{font-size:.8rem}
+
+/* Driver hero panel */
+.driver-hero{
+  display:flex;align-items:center;gap:20px;
+  padding:20px 0 24px;border-bottom:1px solid var(--border);margin-bottom:22px;
+}
+.hero-pos-badge{
+  width:64px;height:64px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:900;color:#000;
+}
+.hero-name{font-size:1.7rem;font-weight:800;line-height:1.1}
+.hero-sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+/* Headline stats */
+.headline-stats{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:10px;margin-bottom:22px;
+}
+.hs{
+  background:var(--card);border-radius:var(--radius);
+  padding:16px 18px;border-top:3px solid var(--border);
+}
+.hs .num{font-size:2rem;font-weight:800;line-height:1;margin:6px 0 4px}
+.hs .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hs .sub{font-size:.72rem;color:var(--muted);margin-top:3px}
+.hs.accent{border-top-color:var(--accent)}
+.hs.gold{border-top-color:var(--gold)} .hs.gold .num{color:var(--gold)}
+.hs.green{border-top-color:var(--green)} .hs.green .num{color:var(--green)}
+.hs.red{border-top-color:var(--red)} .hs.red .num{color:var(--red)}
+.hs.blue{border-top-color:var(--blue)} .hs.blue .num{color:var(--blue)}
+.hs.orange{border-top-color:var(--orange)} .hs.orange .num{color:var(--orange)}
+
+/* Chart */
+.chart-card{background:var(--card);border-radius:var(--radius);padding:4px;margin-bottom:14px}
+.chart-lbl{font-size:.68rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.09em;padding:10px 14px 2px}
+
+/* Lap table */
+.lap-card{background:var(--card);border-radius:var(--radius);padding:14px;overflow-x:auto}
+.lap-card-lbl{font-size:.68rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center}
+.tog-grp{display:flex;gap:3px}
+.tog{padding:3px 10px;border:1px solid var(--border);border-radius:5px;
+  background:none;color:var(--muted);font-size:.7rem;font-weight:600;cursor:pointer}
+.tog.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th{color:var(--muted);font-weight:600;text-align:center;padding:5px 8px;border-bottom:1px solid var(--border)}
+td{text-align:center;padding:4px 8px;border-bottom:1px solid #1a1a1c}
+tr.best td{background:#1e1500;color:var(--gold)}
+tr.sc td{background:#1a0a0a;color:#e74c3c;font-style:italic}
+.lnum{color:var(--muted);font-size:.7rem}
+.gn{color:var(--green)}.rd{color:var(--red)}
+.badge-r1{background:#1a2a40;color:#4a9eff;font-size:.65rem;padding:1px 6px;border-radius:4px}
+.badge-r2{background:#2a1a10;color:#f58231;font-size:.65rem;padding:1px 6px;border-radius:4px}
+
+/* OV section label */
+.section-lbl{font-size:.7rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.09em;margin:18px 0 10px}
+
+/* bump chart card */
+.bump-card{background:var(--card);border-radius:var(--radius);padding:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SUPAKART</div>
+  <div>
+    <div style="font-weight:700;font-size:.95rem">Race Night · Aug 25, 2026</div>
+    <div class="hdr-sub">15 Min Adult &nbsp;·&nbsp; Newport, South Wales &nbsp;·&nbsp; 2 Races</div>
+  </div>
+</header>
+
+<div id="tab-bar"></div>
+<div id="panels"></div>
+
+<script>
+const D = {"drivers": ["EVAN MARSHALL", "Samuel Sparkes", "Owain Capper", "Andy Sparkes", "nikhil Mediratta", "Jerin Joseph", "Joshua Capper", "Ieuan Bailey", "Isaac Scott", "Alex McGillivray", "Dan Rees", "Matthew Sparkes", "Steven Pan"], "data": {"EVAN MARSHALL": {"color": "#e6194b", "r1_pos": 1, "r2_pos": 1, "r1_best": 46.46, "r1_best_lap": 9, "r2_best": 45.875, "r2_best_lap": 15, "r1_avg": 52.095, "r2_avg": 52.212, "improvement": 0.585, "pos_change": 0, "r1_times": [79.417, 52.102, 49.839, 47.916, 51.069, 50.023, 47.607, 47.08, 46.46, 47.085, 48.655, 52.117, 90.664, 48.587, 50.127], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [13], "r2_times": [71.485, 47.221, 47.383, 46.733, 46.212, 46.597, 45.936, 51.944, 117.084, 46.896, 48.344, 47.317, 46.46, 46.961, 45.875], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r2_sc": [9]}, "Samuel Sparkes": {"color": "#3cb44b", "r1_pos": 2, "r2_pos": 5, "r1_best": 46.677, "r1_best_lap": 10, "r2_best": 46.32, "r2_best_lap": 10, "r1_avg": 51.484, "r2_avg": 60.285, "improvement": 0.357, "pos_change": -3, "r1_times": [71.517, 51.98, 49.882, 54.953, 55.728, 50.179, 48.922, 46.95, 47.297, 46.677, 50.445, 52.72, 50.534, 66.314, 48.197], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [], "r2_times": [60.579, 48.412, 131.581, 47.813, 47.068, 46.508, 120.535, 47.906, 47.116, 46.32, 46.577, 46.802, 46.776], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "r2_sc": [3, 7]}, "Owain Capper": {"color": "#4363d8", "r1_pos": 3, "r2_pos": 2, "r1_best": 47.599, "r1_best_lap": 8, "r2_best": 46.03, "r2_best_lap": 11, "r1_avg": 51.112, "r2_avg": 55.512, "improvement": 1.569, "pos_change": 1, "r1_times": [65.797, 59.299, 55.832, 55.087, 49.958, 48.701, 48.333, 47.599, 48.622, 48.606, 47.663, 48.012, 53.849, 50.962, 53.044], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [], "r2_times": [61.389, 48.24, 46.907, 49.059, 48.115, 48.764, 50.059, 148.471, 46.891, 46.9, 46.03, 48.417, 46.362, 47.437], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Andy Sparkes": {"color": "#f58231", "r1_pos": 4, "r2_pos": 3, "r1_best": 47.985, "r1_best_lap": 14, "r2_best": 46.192, "r2_best_lap": 14, "r1_avg": 54.125, "r2_avg": 53.968, "improvement": 1.793, "pos_change": 1, "r1_times": [69.267, 59.171, 55.907, 65.977, 50.721, 50.025, 50.322, 51.173, 51.967, 50.838, 52.254, 51.219, 66.072, 47.985], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [], "r2_times": [64.486, 48.069, 47.655, 49.939, 48.265, 48.551, 49.566, 124.813, 48.358, 47.198, 46.999, 47.883, 48.091, 46.192], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "nikhil Mediratta": {"color": "#911eb4", "r1_pos": 5, "r2_pos": 6, "r1_best": 48.353, "r1_best_lap": 14, "r2_best": 47.118, "r2_best_lap": 11, "r1_avg": 51.503, "r2_avg": 54.068, "improvement": 1.235, "pos_change": -1, "r1_times": [67.07300000000001, 51.031, 53.201, 58.582, 50.511, 49.012, 48.367, 48.797, 48.887, 49.055, 48.645, 48.783, 66.312, 48.353], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [], "r2_times": [60.818, 48.102, 48.233, 50.19, 49.361, 49.215, 50.064, 116.71600000000001, 47.511, 47.701, 47.118, 48.899, 48.461, 51.318], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Jerin Joseph": {"color": "#42d4f4", "r1_pos": 6, "r2_pos": 4, "r1_best": 48.426, "r1_best_lap": 12, "r2_best": 46.228, "r2_best_lap": 14, "r1_avg": 52.317, "r2_avg": 53.064, "improvement": 2.198, "pos_change": 2, "r1_times": [83.06, 53.288, 53.485, 59.667, 50.482, 53.852, 48.756, 48.54, 49.441, 50.23, 49.586, 48.426, 65.922, 48.451], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [], "r2_times": [61.015, 48.574, 49.0, 47.53, 48.035, 48.183, 47.555, 116.372, 48.048, 47.557, 47.295, 48.003, 47.453, 46.228], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Joshua Capper": {"color": "#f032e6", "r1_pos": 7, "r2_pos": 7, "r1_best": 48.445, "r1_best_lap": 15, "r2_best": 47.443, "r2_best_lap": 3, "r1_avg": 53.375, "r2_avg": 62.923, "improvement": 1.002, "pos_change": 0, "r1_times": [70.416, 53.718, 49.285, 54.871, 58.451, 52.427, 53.757, 52.443, 50.931, 52.002, 51.134, 52.03, 51.792, 65.963, 48.445], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [], "r2_times": [58.291, 48.475, 47.443, 49.221, 153.796, 49.519, 111.326, 48.374, 48.999, 49.881, 49.886, 48.511, 49.647], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "r2_sc": [5, 7]}, "Ieuan Bailey": {"color": "#c8b400", "r1_pos": 8, "r2_pos": 12, "r1_best": 49.118, "r1_best_lap": 11, "r2_best": 48.38, "r2_best_lap": 14, "r1_avg": 53.37, "r2_avg": 55.17, "improvement": 0.738, "pos_change": -4, "r1_times": [80.708, 58.436, 57.0, 62.907, 52.878, 54.649, 53.457, 50.654, 49.555, 49.234, 49.118, 55.122, 51.239, 49.563], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [], "r2_times": [64.879, 51.857, 54.846, 49.452, 49.617, 49.754, 49.014, 119.53999999999999, 48.811, 48.556, 50.017, 48.426, 48.936, 48.38], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Isaac Scott": {"color": "#fa8090", "r1_pos": 9, "r2_pos": 9, "r1_best": 49.141, "r1_best_lap": 12, "r2_best": 47.707, "r2_best_lap": 12, "r1_avg": 51.883, "r2_avg": 54.759, "improvement": 1.434, "pos_change": 0, "r1_times": [89.929, 52.094, 51.755, 54.077, 57.37, 51.063, 52.592, 51.645, 50.459, 49.814, 49.319, 49.141, 54.989, 51.34, 50.703], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [], "r2_times": [60.794, 49.632, 49.374, 48.475, 50.402, 50.211, 50.942, 51.981, 117.104, 51.643, 48.089, 47.707, 48.068, 49.32, 53.682], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r2_sc": [9]}, "Alex McGillivray": {"color": "#469990", "r1_pos": 10, "r2_pos": 13, "r1_best": 50.369, "r1_best_lap": 10, "r2_best": 48.708, "r2_best_lap": 6, "r1_avg": 53.232, "r2_avg": 55.977, "improvement": 1.661, "pos_change": -3, "r1_times": [85.656, 56.055, 54.964, 52.567, 52.679, 52.365, 54.392, 52.371, 51.472, 50.369, 51.251, 58.868, 53.234, 51.432], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [], "r2_times": [65.357, 50.323, 50.126, 52.016, 50.888, 48.708, 53.908, 117.393, 50.706, 50.381, 48.896, 50.008, 49.808, 54.539], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Dan Rees": {"color": "#a080ff", "r1_pos": 11, "r2_pos": 10, "r1_best": 50.406, "r1_best_lap": 15, "r2_best": 47.869, "r2_best_lap": 14, "r1_avg": 53.991, "r2_avg": 55.004, "improvement": 2.537, "pos_change": 1, "r1_times": [77.048, 57.733, 58.205, 55.025, 60.166, 53.289, 52.085, 54.073, 51.968, 51.544, 50.483, 51.889, 56.595, 52.41, 50.406], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r1_sc": [], "r2_times": [61.289, 49.928, 49.276, 50.697, 49.508, 48.836, 48.9, 50.993, 119.667, 48.32, 50.151, 50.985, 50.99, 47.869, 53.939], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "r2_sc": [9]}, "Matthew Sparkes": {"color": "#e06010", "r1_pos": 12, "r2_pos": 11, "r1_best": 50.655, "r1_best_lap": 12, "r2_best": 48.21, "r2_best_lap": 4, "r1_avg": 53.541, "r2_avg": 55.688, "improvement": 2.445, "pos_change": 1, "r1_times": [81.464, 58.931, 55.928, 55.793, 55.845, 53.82, 51.348, 51.697, 51.892, 50.827, 52.21, 50.655], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "r1_sc": [], "r2_times": [73.159, 50.551, 48.817, 48.21, 49.141, 49.204, 49.889, 132.998, 48.795, 49.297, 49.923, 49.112, 49.078, 48.93], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}, "Steven Pan": {"color": "#60c8c0", "r1_pos": 13, "r2_pos": 8, "r1_best": 50.788, "r1_best_lap": 10, "r2_best": 47.686, "r2_best_lap": 12, "r1_avg": 58.322, "r2_avg": 54.825, "improvement": 3.102, "pos_change": 5, "r1_times": [80.594, 60.789, 57.897, 58.165, 53.618, 53.368, 53.21, 51.178, 52.407, 50.788, 52.637, 58.111, 51.852, 104.168], "r1_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r1_sc": [14], "r2_times": [63.112, 50.476, 49.414, 49.765, 49.348, 49.521, 48.101, 120.813, 47.782, 51.134, 49.121, 47.686, 49.503, 50.06], "r2_laps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "r2_sc": [8]}}, "r1_order": ["EVAN MARSHALL", "Samuel Sparkes", "Owain Capper", "Andy Sparkes", "nikhil Mediratta", "Jerin Joseph", "Joshua Capper", "Ieuan Bailey", "Isaac Scott", "Alex McGillivray", "Dan Rees", "Matthew Sparkes", "Steven Pan"], "r2_order": ["EVAN MARSHALL", "Owain Capper", "Andy Sparkes", "Jerin Joseph", "Samuel Sparkes", "nikhil Mediratta", "Joshua Capper", "Steven Pan", "Isaac Scott", "Dan Rees", "Matthew Sparkes", "Ieuan Bailey", "Alex McGillivray"]};
+const SC = 90;
+const rendered = new Set();
+
+function fmt(s){
+  if(s==null||isNaN(+s))return'—';s=+s;
+  const m=Math.floor(s/60),r=(s-m*60).toFixed(3).padStart(6,'0');
+  return m?`${m}:${r}`:`${r}s`;
+}
+function sfx(n){const a=['th','st','nd','rd'],v=n%100;return n+(a[(v-20)%10]||a[v]||a[0])}
+function impStr(v){
+  if(v==null)return{html:'—',cls:''};
+  const s=+v;
+  if(s>0.005) return{html:`▲ ${s.toFixed(3)}s`,cls:'green'};
+  if(s<-0.005) return{html:`▼ ${Math.abs(s).toFixed(3)}s`,cls:'red'};
+  return{html:'No change',cls:''};
+}
+function posChangeStr(v){
+  if(v==null)return'—';
+  if(v>0) return`<span class="gn">▲${v}</span>`;
+  if(v<0) return`<span class="rd">▼${Math.abs(v)}</span>`;
+  return'–';
+}
+
+function activate(i){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn')[i].classList.add('active');
+  document.getElementById(`pnl-${i}`).classList.add('active');
+  if(!rendered.has(i)){rendered.add(i);i===0?renderOv():renderDriver(i)}
+}
+
+const tabBar=document.getElementById('tab-bar');
+const panels=document.getElementById('panels');
+const CFG={displayModeBar:false,responsive:true};
+const BG='#18181a';
+const DL={paper_bgcolor:BG,plot_bgcolor:BG,font:{color:'#aaa',size:11},
+  margin:{t:8,b:44,l:50,r:12},
+  xaxis:{gridcolor:'#1e1e20',zerolinecolor:'#2a2a2d'},
+  yaxis:{gridcolor:'#1e1e20',zerolinecolor:'#2a2a2d'}};
+
+// ── Overview tab ──────────────────────────────────────────────────────────────
+(()=>{
+  const btn=document.createElement('button');
+  btn.className='tab-btn ov';btn.textContent='Overview';
+  btn.onclick=()=>activate(0);tabBar.appendChild(btn);
+
+  const cards=D.drivers.map((d,i)=>{
+    const dd=D.data[d];
+    const imp=impStr(dd.improvement);
+    const r1p=dd.r1_pos, r2p=dd.r2_pos;
+    const medals=['🥇','🥈','🥉'];
+    const medal=r1p<=3?medals[r1p-1]:'';
+    const medal2=r2p&&r2p<=3?medals[r2p-1]:'';
+    const bestOverall=dd.r2_best?Math.min(dd.r1_best,dd.r2_best):dd.r1_best;
+    return `<div class="driver-card" onclick="activate(${i+1})" style="border-left-color:${dd.color}44">
+      <div class="dc-pos">${medal} ${sfx(r1p)} place · Race 1</div>
+      <div class="dc-name" style="color:${dd.color}">${d}</div>
+      <div class="dc-imp ${imp.cls}" style="color:${imp.cls==='green'?'var(--green)':imp.cls==='red'?'var(--red)':'var(--muted)'}">
+        ${imp.html}
+      </div>
+      <div class="dc-imp-lbl">best lap R1→R2</div>
+      <div class="dc-row">
+        <div class="dc-stat">
+          <div class="v">${sfx(r2p??'—')}</div>
+          <div class="l">Race 2 ${medal2}</div>
+        </div>
+        <div class="dc-stat">
+          <div class="v">${fmt(bestOverall)}</div>
+          <div class="l">Best lap</div>
+        </div>
+        <div class="dc-stat">
+          <div class="v">${posChangeStr(dd.pos_change)}</div>
+          <div class="l">Pos change</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const p=document.createElement('div');
+  p.className='panel';p.id='pnl-0';
+  p.innerHTML=`
+    <div class="section-lbl">All drivers — click a card to see full breakdown</div>
+    <div class="driver-cards">${cards}</div>
+    <div class="section-lbl">Position change Race 1 → Race 2</div>
+    <div class="bump-card"><div id="bump-chart" style="height:400px"></div></div>
+  `;
+  panels.appendChild(p);
+})();
+
+function renderOv(){
+  const bump=D.drivers.map(d=>{
+    const dd=D.data[d];
+    const r1p=dd.r1_pos,r2p=dd.r2_pos;
+    if(r2p==null)return null;
+    const went_up=r1p>r2p;
+    const col=went_up?'#2ecc71':r1p<r2p?'#e74c3c':dd.color;
+    return{x:[1,2],y:[r1p,r2p],mode:'lines+markers+text',name:d,
+      line:{color:col,width:2.5},marker:{color:col,size:11},
+      text:[d.split(' ')[0],d.split(' ')[0]],
+      textposition:['middle left','middle right'],
+      textfont:{size:9.5,color:'#ccc'},showlegend:false,
+      hovertemplate:`${d}<br>${sfx(r1p)} → ${sfx(r2p)}<extra></extra>`};
+  }).filter(Boolean);
+  Plotly.newPlot('bump-chart',bump,{
+    ...DL,margin:{t:8,b:40,l:80,r:80},
+    xaxis:{...DL.xaxis,tickvals:[1,2],ticktext:['Race 1','Race 2'],
+      showgrid:false,range:[0.6,2.4]},
+    yaxis:{...DL.yaxis,title:'Position',autorange:'reversed',
+      tickvals:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  },CFG);
+}
+
+// ── Driver tabs ───────────────────────────────────────────────────────────────
+D.drivers.forEach((driver,i)=>{
+  const dd=D.data[driver];
+  const tidx=i+1;
+
+  const btn=document.createElement('button');
+  btn.className='tab-btn';btn.onclick=()=>activate(tidx);
+  btn.innerHTML=`<span class="pos-dot" style="background:${dd.color}"></span>${driver.split(' ')[0]}`;
+  tabBar.appendChild(btn);
+
+  // Improvement hero
+  const imp=impStr(dd.improvement);
+  const impColor=imp.cls==='green'?'var(--green)':imp.cls==='red'?'var(--red)':'var(--muted)';
+  const posChg=dd.pos_change;
+  const posChgCls=posChg>0?'green':posChg<0?'red':'';
+  const posChgTxt=posChg>0?`▲ ${posChg} places`:posChg<0?`▼ ${Math.abs(posChg)} places`:'No change';
+
+  // Lap table rows
+  function tableRows(rkey,rdata_times,rdata_sc){
+    if(!rdata_times||!rdata_times.length)
+      return`<tr><td colspan="5" style="color:#444;padding:16px">No data</td></tr>`;
+    const badge=rkey==='r1'?'<span class="badge-r1">R1</span>':'<span class="badge-r2">R2</span>';
+    // find best lap
+    const cleanTimes=rdata_times.map((t,i)=>t<SC?t:Infinity);
+    const bestVal=Math.min(...cleanTimes.filter(isFinite));
+    const bestIdx=cleanTimes.indexOf(bestVal);
+    return rdata_times.map((t,li)=>{
+      const isSC=t>=SC;
+      const isBest=li===bestIdx;
+      const prev=li>0?rdata_times[li-1]:null;
+      const delta=prev!=null?t-prev:null;
+      const dStr=delta!=null?`<span class="${delta<0?'gn':'rd'}">${delta>0?'+':''}${delta.toFixed(3)}s</span>`:'—';
+      const cls=isSC?'sc':isBest?'best':'';
+      const note=isSC?'⚡':isBest?'★':'';
+      return`<tr class="${cls}">
+        <td class="lnum">${li+1}</td>
+        <td><b>${fmt(t)}</b></td>
+        <td>${dStr}</td>
+        <td style="font-size:.75rem;color:#555">${note}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const panel=document.createElement('div');
+  panel.className='panel';panel.id=`pnl-${tidx}`;
+  panel.innerHTML=`
+    <div class="driver-hero">
+      <div class="hero-pos-badge" style="background:${dd.color}">${sfx(dd.r1_pos)}</div>
+      <div>
+        <div class="hero-name">${driver}</div>
+        <div class="hero-sub">Race 1 result &nbsp;·&nbsp; Supakart Newport</div>
+      </div>
+    </div>
+
+    <div class="headline-stats">
+      <div class="hs ${imp.cls}" style="border-top-color:${impColor}">
+        <div class="lbl">Best Lap Improvement</div>
+        <div class="num" style="color:${impColor}">${imp.html}</div>
+        <div class="sub">R1 ${fmt(dd.r1_best)} → R2 ${fmt(dd.r2_best??undefined)}</div>
+      </div>
+      <div class="hs ${posChgCls}">
+        <div class="lbl">Position Change</div>
+        <div class="num">${posChgTxt}</div>
+        <div class="sub">Race 1: ${sfx(dd.r1_pos)} · Race 2: ${dd.r2_pos?sfx(dd.r2_pos):'—'}</div>
+      </div>
+      <div class="hs gold">
+        <div class="lbl">Best Lap Ever</div>
+        <div class="num">${fmt(dd.r2_best?Math.min(dd.r1_best,dd.r2_best):dd.r1_best)}</div>
+        <div class="sub">${dd.r2_best&&dd.r2_best<dd.r1_best?'Race 2':'Race 1'} · Lap ${dd.r2_best&&dd.r2_best<dd.r1_best?dd.r2_best_lap:dd.r1_best_lap}</div>
+      </div>
+      <div class="hs blue">
+        <div class="lbl">Race 1 Best Lap</div>
+        <div class="num">${fmt(dd.r1_best)}</div>
+        <div class="sub">Lap ${dd.r1_best_lap} of ${dd.r1_times.length}</div>
+      </div>
+      <div class="hs orange">
+        <div class="lbl">Race 2 Best Lap</div>
+        <div class="num">${fmt(dd.r2_best)}</div>
+        <div class="sub">${dd.r2_best_lap?`Lap ${dd.r2_best_lap} of ${dd.r2_times.length}`:'—'}</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-lbl">Lap times — Race 1 vs Race 2 (⚡ = slow/incident lap)</div>
+      <div id="chart-${tidx}" style="height:280px"></div>
+    </div>
+
+    <div class="lap-card">
+      <div class="lap-card-lbl">
+        <span>Lap by Lap</span>
+        <div class="tog-grp">
+          <button class="tog on" onclick="toggleTbl(${tidx},'r1',this)">Race 1</button>
+          <button class="tog" onclick="toggleTbl(${tidx},'r2',this)">Race 2</button>
+        </div>
+      </div>
+      <div id="tbl-${tidx}-r1">
+        <table><thead><tr><th>Lap</th><th>Time</th><th>Δ Prev</th><th></th></tr></thead>
+        <tbody>${tableRows('r1',dd.r1_times,dd.r1_sc)}</tbody></table>
+      </div>
+      <div id="tbl-${tidx}-r2" style="display:none">
+        <table><thead><tr><th>Lap</th><th>Time</th><th>Δ Prev</th><th></th></tr></thead>
+        <tbody>${tableRows('r2',dd.r2_times,dd.r2_sc)}</tbody></table>
+      </div>
+    </div>
+  `;
+  panels.appendChild(panel);
+});
+
+function toggleTbl(tidx, race, btn){
+  btn.closest('.tog-grp').querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(`tbl-${tidx}-r1`).style.display=race==='r1'?'':'none';
+  document.getElementById(`tbl-${tidx}-r2`).style.display=race==='r2'?'':'none';
+}
+
+function renderDriver(tidx){
+  const driver=D.drivers[tidx-1];
+  const dd=D.data[driver];
+  const col=dd.color;
+
+  // Separate clean vs SC laps for clean line + X markers
+  function splitLaps(times,laps){
+    const cx=[],cy=[],sx=[],sy=[];
+    times.forEach((t,i)=>{(t>=SC?sx:cx).push(laps[i]);(t>=SC?sy:cy).push(t);});
+    return{cx,cy,sx,sy};
+  }
+
+  const r1=splitLaps(dd.r1_times,dd.r1_laps);
+  const r2=splitLaps(dd.r2_times,dd.r2_laps);
+
+  const traces=[];
+  if(dd.r1_times.length){
+    if(r1.cx.length) traces.push({x:r1.cx,y:r1.cy,mode:'lines+markers',name:'Race 1',
+      line:{color:col,width:2.5},marker:{color:col,size:6},
+      hovertemplate:'R1 Lap %{x}: %{y:.3f}s<extra></extra>'});
+    if(r1.sx.length) traces.push({x:r1.sx,y:r1.sy,mode:'markers',name:'R1 slow',
+      marker:{color:'#e74c3c',size:10,symbol:'x',line:{width:2.5}},showlegend:false,
+      hovertemplate:'⚡ R1 Lap %{x}: %{y:.3f}s<extra></extra>'});
+    // best lap star
+    traces.push({x:[dd.r1_best_lap],y:[dd.r1_best],mode:'markers',name:'R1 best',
+      marker:{color:'#4a9eff',size:14,symbol:'star',line:{color:'#fff',width:1}},showlegend:false,
+      hovertemplate:`★ R1 best: ${fmt(dd.r1_best)}<extra></extra>`});
+  }
+  if(dd.r2_times&&dd.r2_times.length){
+    if(r2.cx.length) traces.push({x:r2.cx,y:r2.cy,mode:'lines+markers',name:'Race 2',
+      line:{color:col,width:2.5,dash:'dash'},marker:{color:col,size:6,symbol:'square'},
+      hovertemplate:'R2 Lap %{x}: %{y:.3f}s<extra></extra>'});
+    if(r2.sx.length) traces.push({x:r2.sx,y:r2.sy,mode:'markers',name:'R2 slow',
+      marker:{color:'#e74c3c',size:10,symbol:'x',line:{width:2.5}},showlegend:false,
+      hovertemplate:'⚡ R2 Lap %{x}: %{y:.3f}s<extra></extra>'});
+    if(dd.r2_best) traces.push({x:[dd.r2_best_lap],y:[dd.r2_best],mode:'markers',name:'R2 best',
+      marker:{color:'#f58231',size:14,symbol:'star',line:{color:'#fff',width:1}},showlegend:false,
+      hovertemplate:`★ R2 best: ${fmt(dd.r2_best)}<extra></extra>`});
+  }
+
+  Plotly.newPlot(`chart-${tidx}`,traces,{
+    ...DL,
+    legend:{orientation:'h',y:-0.18,font:{size:10}},
+    xaxis:{...DL.xaxis,title:'Lap',dtick:1},
+    yaxis:{...DL.yaxis,title:'Seconds',autorange:'reversed'},
+  },CFG);
+}
+
+// Open on tab 1 (Race 1 winner = Evan Marshall)
+activate(1);
+</script>
+</body>
+</html>
